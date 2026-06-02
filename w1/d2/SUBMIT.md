@@ -86,3 +86,19 @@ Khi chạy thử `log_analyzer.py` trên 2 dataset với cùng số lượng 200
 **Giải thích tại sao BGL lại có nhiều template hơn HDFS rất nhiều:**
 - **BGL** là log từ một hệ thống Supercomputer. Hệ thống này bao gồm rất nhiều thành phần cứng (phân bổ theo Node, Rack, Card mạng, vv..) và các thành phần phần mềm phức tạp (OS Kernel, RAS, etc.) nên log sinh ra vô cùng đa dạng (từ lỗi cache, parity, connection, disk,...). Do đó Drain3 sinh ra nhiều template hơn để bắt các loại sự kiện khác nhau.
 - **HDFS** là log từ một distributed file system. Kiến trúc của HDFS chủ yếu xoay quanh DataNode và NameNode với các thao tác lặp đi lặp lại rất chuẩn mực (Receiving block, Terminating packet, Deleting block...). Do đó, dù có hàng ngàn dòng log, chúng chỉ tập trung vào khoảng vài chục định dạng (template) cơ bản.
+
+---
+
+## 6. Bonus Tasks
+Đã thực hiện script `bonus.py` với các nội dung sau:
+**Bonus 1 & 2: Parse log ứng dụng thực tế (Nginx) & So sánh Structured JSON vs Unstructured Plain Text**
+- Đã tạo ra 100 dòng Nginx log ảo định dạng Plain Text và JSON.
+- **Kết quả khi chạy Drain3**:
+  - *Unstructured*: Drain3 gom nhóm cực tốt thành 1 template chuẩn: `<*> - - <*> +0700] "GET <*> HTTP/1.1" <*> <*>`
+  - *Structured (JSON)*: Drain3 gom thành template `{"ip": <*> "time": <*> +0700", "method": "GET", "url": <*> "status": <*> "bytes": <*>`
+- **Nhận xét**: Đối với Log JSON có sẵn cấu trúc field, việc đưa qua một Parser chuyên biệt cho chuỗi văn bản như Drain3 là không cần thiết, đôi khi Drain3 có thể lỡ thay thế (`<*>`) luôn cả một số key cấu trúc nếu JSON phức tạp. Nếu có log JSON (Structured) thì nên parse bằng hàm `json.loads` và phân tích thẳng trên các fields.
+
+**Bonus 3: Viết regex parser và so sánh với Drain3**
+- Đã viết regex để trích xuất IP, time, method, url, status, bytes. Tỷ lệ khớp là 100%.
+- **Ưu điểm của Regex**: Trích xuất chính xác 100% các giá trị (thậm chí bóc tách thành các cột Dataframe rõ ràng) nếu ta biết chắc chắn định dạng của log.
+- **Khuyết điểm so với Drain3**: Phải bảo trì bằng tay. Nếu ngày mai Nginx đổi sang format của Apache, hay Dev đổi code sinh log, Regex sẽ bị gãy và phải sửa lại. Trong khi đó, **Drain3 tự động học** và sinh ra template mới thích ứng được với định dạng thay đổi mà không cần lập trình viên can thiệp.
