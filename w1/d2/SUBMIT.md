@@ -75,3 +75,14 @@ Khi hệ thống chạy ổn định, các sự kiện log thường lặp đi l
 - **Metric** cho biết **"cái gì"** đang có vấn đề (vd: Error rate tăng mạnh lúc 10h).
 - **Log** cho biết **"tại sao"** lại có vấn đề (vd: Từ 10h xuất hiện nhiều log "DB connection refused").
 - **Kết hợp 2 cái (Cross-signal Analysis)**: Khi Metric báo có biến động, ta tìm khung thời gian đó, filter và parse Log để tìm ra loại template nào đang tăng đột biến cùng lúc. Kết quả là ta có thể nhanh chóng thu hẹp phạm vi và tìm ra **root cause (nguyên nhân gốc rễ)** chỉ trong vài phút thay vì đọc hàng triệu dòng log bằng mắt.
+
+---
+
+## 5. Phase 4 Challenge: BGL vs HDFS
+Khi chạy thử `log_analyzer.py` trên 2 dataset với cùng số lượng 2000 dòng log:
+- **BGL_2k.log**: Có tổng cộng **151 template unique**.
+- **HDFS_2k.log**: Chỉ có **21 template unique**.
+
+**Giải thích tại sao BGL lại có nhiều template hơn HDFS rất nhiều:**
+- **BGL** là log từ một hệ thống Supercomputer. Hệ thống này bao gồm rất nhiều thành phần cứng (phân bổ theo Node, Rack, Card mạng, vv..) và các thành phần phần mềm phức tạp (OS Kernel, RAS, etc.) nên log sinh ra vô cùng đa dạng (từ lỗi cache, parity, connection, disk,...). Do đó Drain3 sinh ra nhiều template hơn để bắt các loại sự kiện khác nhau.
+- **HDFS** là log từ một distributed file system. Kiến trúc của HDFS chủ yếu xoay quanh DataNode và NameNode với các thao tác lặp đi lặp lại rất chuẩn mực (Receiving block, Terminating packet, Deleting block...). Do đó, dù có hàng ngàn dòng log, chúng chỉ tập trung vào khoảng vài chục định dạng (template) cơ bản.
