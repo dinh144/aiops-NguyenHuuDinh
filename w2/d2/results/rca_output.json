@@ -1,0 +1,49 @@
+{
+  "clusters_analyzed": 1,
+  "results": [
+    {
+      "cluster_id": "c-000-000",
+      "graph_top3": [
+        [
+          "edge-lb",
+          3.2057
+        ],
+        [
+          "checkout-svc",
+          1.7178
+        ],
+        [
+          "cart-svc",
+          0.1593
+        ]
+      ],
+      "temporal_top3": [
+        [
+          "payment-svc",
+          1.0
+        ],
+        [
+          "checkout-svc",
+          0.8333333333333334
+        ],
+        [
+          "cart-svc",
+          0.6666666666666666
+        ]
+      ],
+      "root_cause": "edge-lb",
+      "class": "config_push",
+      "confidence": 3.206,
+      "actions": [
+        "Investigate edge-lb",
+        "Check recent deploy"
+      ],
+      "reasoning": "Graph top: edge-lb (3.206), Temporal top: payment-svc (1.000), Retrieval: edge-lb (0.268) -> graph-only",
+      "similar_incidents": [
+        "INC-2026-03-20",
+        "INC-2025-11-08"
+      ],
+      "method": "graph-only"
+    }
+  ]
+}
