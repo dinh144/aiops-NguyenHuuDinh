@@ -10,7 +10,9 @@
 
 ## 3. Latency threshold p99
 **Câu hỏi:** Bạn cut latency ở mốc nào (200ms? 500ms? 1s?)? Plot distribution latency 7-day, defend choice.
-**Trả lời:** Theo kết quả phân tích phân phối latency 7-day của API:
+**Trả lời:** Dưới đây là biểu đồ phân phối Latency 7-day của API và bảng percentiles chi tiết:
+
+![Latency Distribution](latency_distribution.png)
 
 | Percentile | Latency (ms) |
 |------------|--------------|
