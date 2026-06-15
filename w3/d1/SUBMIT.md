@@ -25,3 +25,6 @@ Dưới đây là hình ảnh chứng thực hệ thống Prometheus đã tải 
 
 ### 2. Prometheus Graph (Replay Data)
 ![Prometheus Graph](bonus_prometheus_graph.png)
+
+### 3. Grafana Dashboard (SLO Metrics)
+![Grafana Dashboard](bonus_grafana.png)

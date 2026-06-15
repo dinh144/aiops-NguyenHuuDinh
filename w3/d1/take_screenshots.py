@@ -21,6 +21,13 @@ def main():
         time.sleep(3)
         page.screenshot(path="bonus_prometheus_graph.png")
         print("Saved bonus_prometheus_graph.png")
+
+        # Screenshot Grafana
+        print("Navigating to Grafana Dashboard...")
+        page.goto("http://localhost:3000/d/ffp7iz9x7ftvkb/slo-dashboard")
+        time.sleep(5)
+        page.screenshot(path="bonus_grafana.png")
+        print("Saved bonus_grafana.png")
         
         browser.close()
 
