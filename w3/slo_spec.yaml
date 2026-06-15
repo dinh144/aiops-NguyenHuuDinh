@@ -1,4 +1,3 @@
-
 version: 1
 services:
   - name: api
@@ -13,8 +12,8 @@ services:
       target: 0.999
       window_days: 30
     budget:
-      total_events_per_month: 8887620
-      allowed_failures_per_month: 8887
+      total_events_per_month: 20737800
+      allowed_failures_per_month: 20738
       downtime_minutes_equivalent: 43
 
   - name: db
@@ -22,15 +21,15 @@ services:
       name: db_query_success
       kind: latency
       formula: "count(success AND duration<100ms) / count(all)"
-      promql_good: ""
-      promql_total: ""
+      promql_good: 'sum(rate(db_query_total{success="true",duration_le="100"}[1m]))'
+      promql_total: 'sum(rate(db_query_total[1m]))'
       source: db_query_log.jsonl
     slo:
       target: 0.9995
       window_days: 30
     budget:
-      total_events_per_month: 739860
-      allowed_failures_per_month: 369
+      total_events_per_month: 1726380
+      allowed_failures_per_month: 863
       downtime_minutes_equivalent: 22
 
   - name: frontend
@@ -38,13 +37,13 @@ services:
       name: frontend_page_load_ok
       kind: availability
       formula: "count(dom_ready<3000 AND no_js_err AND no_net_err) / count(all)"
-      promql_good: ""
-      promql_total: ""
+      promql_good: 'sum(rate(frontend_rum_total{dom_ready_le="3000",js_error="false",net_error="false"}[1m]))'
+      promql_total: 'sum(rate(frontend_rum_total[1m]))'
       source: frontend_rum.jsonl
     slo:
       target: 0.99
       window_days: 30
     budget:
-      total_events_per_month: 2221710
-      allowed_failures_per_month: 22217
+      total_events_per_month: 5184000
+      allowed_failures_per_month: 51840
       downtime_minutes_equivalent: 432

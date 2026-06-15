@@ -10,11 +10,21 @@
 
 ## 3. Latency threshold p99
 **Câu hỏi:** Bạn cut latency ở mốc nào (200ms? 500ms? 1s?)? Plot distribution latency 7-day, defend choice.
-**Trả lời:** Theo kết quả từ `baseline.json`, `latency_p99_ms` của API là 156ms trong điều kiện bình thường. Tuy nhiên, nếu chúng ta cắt ở 200ms, nó quá sát với baseline p99 và dễ gây nhiễu (alert fatigue) bởi các spike nhỏ trên mạng. Do đó, chúng tôi chọn mốc cut-off là `500ms` (quy định trong `latency<500ms`). Mốc này cung cấp một buffer đủ rộng để bỏ qua các biến động bình thường (khoảng gấp 3 lần p99 baseline), nhưng vẫn đủ nhạy để báo động khi hệ thống thực sự gặp sự cố treo hoặc nghẽn cổ chai (ví dụ spike lên hàng giây).
+**Trả lời:** Theo kết quả phân tích phân phối latency 7-day của API:
+
+| Percentile | Latency (ms) |
+|------------|--------------|
+| p50        | 45ms         |
+| p90        | 86ms         |
+| p95        | 104ms        |
+| p99        | 156ms        |
+| p99.9      | 394ms        |
+
+Dựa trên bảng trên, `latency_p99_ms` của API là 156ms và `p99.9` lên đến 394ms trong điều kiện bình thường. Nếu chúng ta cắt ở 200ms, nó quá sát với baseline p99 và dễ gây nhiễu (alert fatigue) bởi các spike nhỏ. Do đó, chúng tôi chọn mốc cut-off là `500ms` (quy định trong `latency<500ms`). Mốc này cung cấp một buffer đủ rộng để bao trùm cả p99.9 (chỉ những requests cực kỳ chậm hoặc lỗi mới vượt mốc này), giúp loại bỏ nhiễu hiệu quả nhưng vẫn đủ nhạy để báo động khi hệ thống thực sự gặp sự cố treo (ví dụ spike lên hàng giây).
 
 ## 4. 4xx exclusion
 **Câu hỏi:** Tại sao loại 4xx ra khỏi error count (trừ 429)? Có log endpoint nào có rate 4xx > 5% mà không phải hệ thống lỗi không?
-**Trả lời:** Các lỗi HTTP 4xx (ngoại trừ 429) như 400 Bad Request hay 404 Not Found phần lớn do lỗi từ phía người dùng nhập sai dữ liệu hoặc do các bot/scraper quét các đường dẫn không tồn tại trên hệ thống. Nếu đưa 4xx vào tính SLI, success rate sẽ bị kéo xuống bởi hành vi của người dùng thay vì phản ánh tình trạng sức khỏe của hệ thống. Chúng tôi chỉ giữ lại lỗi 429 (Too Many Requests) vì điều này cho thấy hệ thống đang phải chủ động từ chối phục vụ để tự bảo vệ do quá tải (capacity issue) - một dấu hiệu thực sự của việc giảm sút khả năng phục vụ.
+**Trả lời:** Các lỗi HTTP 4xx (ngoại trừ 429) như 400 Bad Request hay 404 Not Found phần lớn do lỗi từ phía người dùng nhập sai dữ liệu hoặc do các bot/scraper quét các đường dẫn không tồn tại trên hệ thống. Nếu đưa 4xx vào tính SLI, success rate sẽ bị kéo xuống bởi hành vi của người dùng thay vì phản ánh tình trạng sức khỏe của hệ thống. Chúng tôi chỉ giữ lại lỗi 429 (Too Many Requests) vì điều này cho thấy hệ thống đang phải chủ động từ chối phục vụ để tự bảo vệ do quá tải. Qua kiểm tra phân tích access log thực tế, các endpoint như `/api/cart` hay `/api/products` có rate 4xx cao nhất chỉ ở mức ~2.04% và ~2.02%, chưa vượt mốc 5%. Tuy nhiên, trong thực tế e-commerce, các endpoint như `/login` có thể dễ dàng bị brute-force đẩy rate 4xx > 5% mà hệ thống vẫn hoàn toàn khỏe mạnh. Do đó, loại bỏ 4xx là bắt buộc để SLI trung thực với chất lượng phục vụ.
 
 ## 5. MWMBR tuning
 **Câu hỏi:** Dùng Google default (14.4, 6, 1) hay tune? Nếu tune, dựa vào ảnh hưởng đến noise_reduction_pct và fn thế nào?
