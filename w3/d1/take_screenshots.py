@@ -16,8 +16,8 @@ def main():
         
         # Screenshot Prometheus Graph
         print("Navigating to Prometheus Graph...")
-        # A simple query that shows something from the replay
-        page.goto("http://localhost:9090/graph?g0.expr=rate(http_requests_total[5m])&g0.tab=0&g0.stacked=0&g0.show_exemplars=0&g0.range_input=1h")
+        # Point the graph to the end of the data generation window: 2026-06-07 23:59
+        page.goto("http://localhost:9090/graph?g0.expr=rate(http_requests_total%5B1h%5D)&g0.tab=0&g0.stacked=0&g0.show_exemplars=0&g0.range_input=1w&g0.end_input=2026-06-08%2000%3A00%3A00")
         time.sleep(3)
         page.screenshot(path="bonus_prometheus_graph.png")
         print("Saved bonus_prometheus_graph.png")
