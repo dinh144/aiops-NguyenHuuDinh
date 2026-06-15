@@ -16,3 +16,12 @@ Làm thế nào để scale mô hình MWMBR cho một microservices architecture
 - mttd_delta_s: 60s
 - false_negative: 0
 - verdict: pass
+
+## Bonus: Thực hành Prometheus & Grafana
+Dưới đây là hình ảnh chứng thực hệ thống Prometheus đã tải thành công các rule cảnh báo (Alerts) và nhận được metric replay (Graph):
+
+### 1. Prometheus Alerts
+![Prometheus Alerts](bonus_prometheus_alerts.png)
+
+### 2. Prometheus Graph (Replay Data)
+![Prometheus Graph](bonus_prometheus_graph.png)
