@@ -1,0 +1,6 @@
+.venv/
+data/
+*.zip
+baseline.json
+validation_report.json
+__pycache__/
