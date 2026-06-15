@@ -2,7 +2,7 @@
 
 ## 1. SLI choice cho frontend
 **Câu hỏi:** Tại sao chọn metric X thay vì Y? Frontend RUM cho 4 candidate signal. Chọn cái nào, vì sao loại 3 cái còn lại?
-**Trả lời:** Chúng tôi chọn một composite SLI dựa trên `dom_ready < 3000ms AND no_js_err AND no_net_err` (như đã định nghĩa trong `slo_spec.yaml`). Chúng tôi chọn `dom_ready` thay vì `page load time` vì `page load time` thường bị nhiễu do các tracker/third-party scripts tải chậm ở background, trong khi `dom_ready` phản ánh chính xác thời điểm user bắt đầu tương tác được với trang. Thêm vào đó, chúng tôi kết hợp với việc kiểm tra JS error và Network error vì dù tải nhanh nhưng nếu JS bị lỗi thì tính năng cũng gãy, ảnh hưởng trực tiếp tới trải nghiệm user.
+**Trả lời:** Chúng tôi chọn một composite SLI dựa trên `dom_ready < 3000ms AND no_js_err AND no_net_err`. Chúng tôi chọn `dom_ready` thay vì `page load time` vì `page load time` thường bị nhiễu do các tracker/third-party tải chậm ngầm, trong khi `dom_ready` phản ánh chính xác lúc user bắt đầu tương tác được với trang. Theo `baseline.json`, `dom_ready_p99_ms` của hệ thống đang ở mức `1430ms`, do đó ngưỡng 3000ms cung cấp đủ buffer tránh cảnh báo rác. Hơn nữa, việc kết hợp kiểm tra JS error và Network error là bắt buộc, vì dựa theo baseline thì fail_rate của frontend lên tới `0.0138 (~1.38%)`; dù trang có tải nhanh cỡ nào nhưng nếu JS gãy thì user cũng không dùng được tính năng.
 
 ## 2. SLO target cho api
 **Câu hỏi:** Tại sao 99.9% chứ không 99% hoặc 99.99%? Cost của mỗi tier so với baseline hiện tại.
