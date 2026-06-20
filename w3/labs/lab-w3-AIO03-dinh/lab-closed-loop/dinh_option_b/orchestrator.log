@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/dinh/workspace/aiops-NguyenHuuDinh/w3/labs/lab-w3-AIO03-dinh/lab-closed-loop/dinh_option_b/closed_loop.py", line 397, in <module>
+    main()
+    ~~~~^^
+  File "/home/dinh/workspace/aiops-NguyenHuuDinh/w3/labs/lab-w3-AIO03-dinh/lab-closed-loop/dinh_option_b/closed_loop.py", line 372, in main
+    start_metrics_server()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/dinh/workspace/aiops-NguyenHuuDinh/w3/labs/lab-w3-AIO03-dinh/lab-closed-loop/dinh_option_b/engine/metrics.py", line 66, in start_metrics_server
+    start_http_server(port)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/dinh/workspace/aiops-NguyenHuuDinh/w3/labs/lab-w3-AIO03-dinh/lab-closed-loop/.venv/lib/python3.13/site-packages/prometheus_client/exposition.py", line 251, in start_wsgi_server
+    httpd = make_server(addr, port, app, TmpServer, handler_class=_SilentHandler)
+  File "/opt/miniconda3/lib/python3.13/wsgiref/simple_server.py", line 150, in make_server
+    server = server_class((host, port), handler_class)
+  File "/opt/miniconda3/lib/python3.13/socketserver.py", line 457, in __init__
+    self.server_bind()
+    ~~~~~~~~~~~~~~~~^^
+  File "/opt/miniconda3/lib/python3.13/wsgiref/simple_server.py", line 50, in server_bind
+    HTTPServer.server_bind(self)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/miniconda3/lib/python3.13/http/server.py", line 140, in server_bind
+    socketserver.TCPServer.server_bind(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/miniconda3/lib/python3.13/socketserver.py", line 478, in server_bind
+    self.socket.bind(self.server_address)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 98] Address already in use

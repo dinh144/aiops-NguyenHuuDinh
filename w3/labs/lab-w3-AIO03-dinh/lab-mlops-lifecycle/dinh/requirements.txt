@@ -1,0 +1,8 @@
+mlflow==2.13.2
+numpy
+uvicorn
+fastapi
+prometheus-client
+pydantic
+scikit-learn
+psycopg2-binary

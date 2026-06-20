@@ -1,0 +1,31 @@
+{"ts": "2026-06-18T07:53:57.452366+00:00", "level": "INFO", "event_type": "ORCHESTRATOR_START", "config": "config.yaml", "dry_run": false, "poll_interval_s": 15}
+{"ts": "2026-06-18T07:53:57.464392+00:00", "level": "INFO", "event_type": "ALERT_DETECTED", "alertname": "InstanceDown", "service": "closed-loop-orchestrator", "severity": "critical"}
+{"ts": "2026-06-18T07:53:57.464465+00:00", "level": "INFO", "event_type": "DECIDE_RUNBOOK", "alertname": "InstanceDown", "service": "closed-loop-orchestrator", "runbook": "runbooks/restart_service.sh"}
+{"ts": "2026-06-18T07:53:57.464494+00:00", "level": "INFO", "event_type": "BLAST_RADIUS_OK", "service": "closed-loop-orchestrator"}
+{"ts": "2026-06-18T07:53:57.464545+00:00", "level": "INFO", "event_type": "RUNBOOK_EXEC", "script": "runbooks/restart_service.sh", "service": "closed-loop-orchestrator", "dry_run": true}
+{"ts": "2026-06-18T07:53:57.465706+00:00", "level": "INFO", "event_type": "RUNBOOK_RESULT", "script": "runbooks/restart_service.sh", "service": "closed-loop-orchestrator", "returncode": 0, "stdout": "[DRY-RUN] would execute: docker restart ronki-closed-loop-orchestrator", "stderr": ""}
+{"ts": "2026-06-18T07:53:57.465733+00:00", "level": "INFO", "event_type": "DRY_RUN_PASS", "runbook": "runbooks/restart_service.sh", "service": "closed-loop-orchestrator"}
+{"ts": "2026-06-18T07:53:57.465769+00:00", "level": "INFO", "event_type": "RUNBOOK_EXEC", "script": "runbooks/restart_service.sh", "service": "closed-loop-orchestrator", "dry_run": false}
+{"ts": "2026-06-18T07:53:57.504101+00:00", "level": "INFO", "event_type": "RUNBOOK_RESULT", "script": "runbooks/restart_service.sh", "service": "closed-loop-orchestrator", "returncode": 1, "stdout": "[restart_service] Restarting ronki-closed-loop-orchestrator...\n[restart_service] Container ronki-closed-loop-orchestrator not found \u2014 attempting docker start...", "stderr": "Error response from daemon: No such container: ronki-closed-loop-orchestrator\nfailed to start containers: ronki-closed-loop-orchestrator"}
+{"ts": "2026-06-18T07:53:57.504158+00:00", "level": "ERROR", "event_type": "ACTION_EXEC_FAIL", "runbook": "runbooks/restart_service.sh", "service": "closed-loop-orchestrator"}
+{"ts": "2026-06-18T07:53:57.504191+00:00", "level": "INFO", "event_type": "ALERT_DETECTED", "alertname": "InstanceDown", "service": "frontend", "severity": "critical"}
+{"ts": "2026-06-18T07:53:57.504206+00:00", "level": "INFO", "event_type": "DECIDE_RUNBOOK", "alertname": "InstanceDown", "service": "frontend", "runbook": "runbooks/restart_service.sh"}
+{"ts": "2026-06-18T07:53:57.504222+00:00", "level": "INFO", "event_type": "BLAST_RADIUS_OK", "service": "frontend"}
+{"ts": "2026-06-18T07:53:57.504260+00:00", "level": "INFO", "event_type": "RUNBOOK_EXEC", "script": "runbooks/restart_service.sh", "service": "frontend", "dry_run": true}
+{"ts": "2026-06-18T07:53:57.505422+00:00", "level": "INFO", "event_type": "RUNBOOK_RESULT", "script": "runbooks/restart_service.sh", "service": "frontend", "returncode": 0, "stdout": "[DRY-RUN] would execute: docker restart ronki-frontend", "stderr": ""}
+{"ts": "2026-06-18T07:53:57.505464+00:00", "level": "INFO", "event_type": "DRY_RUN_PASS", "runbook": "runbooks/restart_service.sh", "service": "frontend"}
+{"ts": "2026-06-18T07:53:57.505506+00:00", "level": "INFO", "event_type": "RUNBOOK_EXEC", "script": "runbooks/restart_service.sh", "service": "frontend", "dry_run": false}
+{"ts": "2026-06-18T07:54:02.602415+00:00", "level": "INFO", "event_type": "RUNBOOK_RESULT", "script": "runbooks/restart_service.sh", "service": "frontend", "returncode": 0, "stdout": "[restart_service] Restarting ronki-frontend...\nronki-frontend\n[restart_service] Waiting 5s for ronki-frontend to come up...\n[restart_service] ronki-frontend is running.", "stderr": ""}
+{"ts": "2026-06-18T07:54:02.602513+00:00", "level": "INFO", "event_type": "ACTION_EXECUTED", "runbook": "runbooks/restart_service.sh", "service": "frontend"}
+{"ts": "2026-06-18T07:54:02.602598+00:00", "level": "INFO", "event_type": "VERIFY_START", "service": "frontend", "timeout_s": 60}
+{"ts": "2026-06-18T07:54:02.608171+00:00", "level": "INFO", "event_type": "VERIFY_SAMPLE", "service": "frontend", "sample": 1, "latency_p99_ms": null, "up": 0.0, "latency_ok": false, "up_ok": false}
+{"ts": "2026-06-18T07:54:12.617623+00:00", "level": "INFO", "event_type": "VERIFY_SAMPLE", "service": "frontend", "sample": 2, "latency_p99_ms": null, "up": 0.0, "latency_ok": false, "up_ok": false}
+{"ts": "2026-06-18T07:54:22.626022+00:00", "level": "INFO", "event_type": "VERIFY_SAMPLE", "service": "frontend", "sample": 3, "latency_p99_ms": null, "up": 0.0, "latency_ok": false, "up_ok": false}
+{"ts": "2026-06-18T07:54:32.633824+00:00", "level": "INFO", "event_type": "VERIFY_SAMPLE", "service": "frontend", "sample": 4, "latency_p99_ms": null, "up": 0.0, "latency_ok": false, "up_ok": false}
+{"ts": "2026-06-18T07:54:42.643166+00:00", "level": "INFO", "event_type": "VERIFY_SAMPLE", "service": "frontend", "sample": 5, "latency_p99_ms": null, "up": 0.0, "latency_ok": false, "up_ok": false}
+{"ts": "2026-06-18T07:54:52.652542+00:00", "level": "INFO", "event_type": "VERIFY_SAMPLE", "service": "frontend", "sample": 6, "latency_p99_ms": null, "up": 0.0, "latency_ok": false, "up_ok": false}
+{"ts": "2026-06-18T07:55:02.652779+00:00", "level": "WARNING", "event_type": "VERIFY_FAIL", "service": "frontend", "samples": 6}
+{"ts": "2026-06-18T07:55:02.652919+00:00", "level": "WARNING", "event_type": "ROLLBACK_TRIGGERED", "service": "frontend", "rollback_runbook": "runbooks/restart_service.sh"}
+{"ts": "2026-06-18T07:55:02.652941+00:00", "level": "INFO", "event_type": "RUNBOOK_EXEC", "script": "runbooks/restart_service.sh", "service": "frontend", "dry_run": false}
+{"ts": "2026-06-18T07:55:07.770607+00:00", "level": "INFO", "event_type": "RUNBOOK_RESULT", "script": "runbooks/restart_service.sh", "service": "frontend", "returncode": 0, "stdout": "[restart_service] Restarting ronki-frontend...\nronki-frontend\n[restart_service] Waiting 5s for ronki-frontend to come up...\n[restart_service] ronki-frontend is running.", "stderr": ""}
+{"ts": "2026-06-18T07:55:07.770676+00:00", "level": "INFO", "event_type": "ROLLBACK_EXECUTED", "service": "frontend", "rollback_runbook": "runbooks/restart_service.sh"}

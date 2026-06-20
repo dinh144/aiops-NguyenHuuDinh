@@ -1,0 +1,182 @@
+<mxfile host="Electron" agent="Codex">
+  <diagram id="mlops-lifecycle-v1" name="MLOps Lifecycle Architecture">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Title -->
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;fontColor=#1e293b;" value="MLOps Lifecycle Architecture: Anomaly Detection" vertex="1">
+          <mxGeometry height="60" width="800" x="300" y="20" as="geometry" />
+        </mxCell>
+
+        <!-- Lanes -->
+        <mxCell id="lane_data" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#cbd5e1;fontColor=#475569;fontSize=16;fontStyle=1;align=center;verticalAlign=top;spacingTop=10;" value="1. Data Sources" vertex="1">
+          <mxGeometry height="620" width="220" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_scripts" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#93c5fd;fontColor=#1d4ed8;fontSize=16;fontStyle=1;align=center;verticalAlign=top;spacingTop=10;" value="2. Execution Scripts (Python)" vertex="1">
+          <mxGeometry height="620" width="300" x="290" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_docker" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#86efac;fontColor=#15803d;fontSize=16;fontStyle=1;align=center;verticalAlign=top;spacingTop=10;" value="3. Docker Infrastructure" vertex="1">
+          <mxGeometry height="620" width="400" x="620" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_serve" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#fde047;fontColor=#a16207;fontSize=16;fontStyle=1;align=center;verticalAlign=top;spacingTop=10;" value="4. Serving &amp; Users" vertex="1">
+          <mxGeometry height="620" width="280" x="1050" y="100" as="geometry" />
+        </mxCell>
+
+        <!-- Nodes in Lane 1: Data -->
+        <mxCell id="baseline" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e2e8f0;strokeColor=#64748b;fontStyle=1;fontColor=#0f172a;" value="baseline.csv&#xa;(Dữ liệu chuẩn 30 ngày)" vertex="1">
+          <mxGeometry height="80" width="160" x="70" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="drifted" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#fee2e2;strokeColor=#ef4444;fontStyle=1;fontColor=#7f1d1d;" value="drifted.csv&#xa;(Dữ liệu lỗi mới 7 ngày)" vertex="1">
+          <mxGeometry height="80" width="160" x="70" y="340" as="geometry" />
+        </mxCell>
+
+        <!-- Nodes in Lane 2: Scripts -->
+        <mxCell id="pipeline" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bfdbfe;strokeColor=#3b82f6;fontStyle=1;fontColor=#1e3a8a;shadow=1;" value="pipeline.py&#xa;(Train Model v1)" vertex="1">
+          <mxGeometry height="70" width="200" x="340" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="drift_detector" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bfdbfe;strokeColor=#3b82f6;fontStyle=1;fontColor=#1e3a8a;shadow=1;" value="drift_detector.py&#xa;(Evidently Data Drift)" vertex="1">
+          <mxGeometry height="70" width="200" x="340" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="retrain" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bfdbfe;strokeColor=#3b82f6;fontStyle=1;fontColor=#1e3a8a;shadow=1;" value="retrain.py&#xa;(Orchestrator: Trộn Data,&#xa;Train v2, Đổi cờ)" vertex="1">
+          <mxGeometry height="80" width="200" x="340" y="520" as="geometry" />
+        </mxCell>
+
+        <!-- Nodes in Lane 3: Docker -->
+        <!-- MLflow System -->
+        <mxCell id="box_mlflow" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#c084fc;dashed=1;fontColor=#7e22ce;verticalAlign=top;align=left;spacingLeft=10;spacingTop=5;fontStyle=1;" value="MLflow System" vertex="1">
+          <mxGeometry height="130" width="340" x="650" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="mlflow" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e9d5ff;strokeColor=#a855f7;fontStyle=1;fontColor=#581c87;shadow=1;" value="MLflow Server&#xa;Port 5000" vertex="1">
+          <mxGeometry height="60" width="140" x="670" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#e9d5ff;strokeColor=#a855f7;fontStyle=1;fontColor=#581c87;" value="PostgreSQL&#xa;Port 5432" vertex="1">
+          <mxGeometry height="60" width="120" x="850" y="200" as="geometry" />
+        </mxCell>
+
+        <!-- Observability System -->
+        <mxCell id="box_monitor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#4ade80;dashed=1;fontColor=#166534;verticalAlign=top;align=left;spacingLeft=10;spacingTop=5;fontStyle=1;" value="Observability System" vertex="1">
+          <mxGeometry height="260" width="340" x="650" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="pushgw" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#22c55e;fontStyle=1;fontColor=#14532d;shadow=1;" value="Pushgateway&#xa;Port 9091" vertex="1">
+          <mxGeometry height="60" width="140" x="670" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="prometheus" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#22c55e;fontStyle=1;fontColor=#14532d;shadow=1;" value="Prometheus&#xa;Port 9090" vertex="1">
+          <mxGeometry height="60" width="120" x="850" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="grafana" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#22c55e;fontStyle=1;fontColor=#14532d;shadow=1;" value="Grafana&#xa;Port 3000" vertex="1">
+          <mxGeometry height="60" width="300" x="670" y="480" as="geometry" />
+        </mxCell>
+
+        <!-- Nodes in Lane 4: Serve -->
+        <mxCell id="serve" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#eab308;fontStyle=1;fontColor=#854d0e;shadow=1;" value="serve.py (FastAPI)&#xa;Port 8000" vertex="1">
+          <mxGeometry height="80" width="200" x="1090" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="users" parent="1" style="shape=ellipse;whiteSpace=wrap;html=1;fillColor=#fed7aa;strokeColor=#f97316;fontStyle=1;fontColor=#9a3412;shadow=1;" value="Người dùng /&#xa;Hệ thống ngoài" vertex="1">
+          <mxGeometry height="80" width="160" x="1110" y="520" as="geometry" />
+        </mxCell>
+
+        <!-- Edges: Data -> Scripts -->
+        <mxCell id="e_base_pipe" edge="1" parent="1" source="baseline" target="pipeline" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#64748b;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_base_drift" edge="1" parent="1" source="baseline" target="drift_detector" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#64748b;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="260" y="220" />
+              <mxPoint x="260" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_drift_drift" edge="1" parent="1" source="drifted" target="drift_detector" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ef4444;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_base_retrain" edge="1" parent="1" source="baseline" target="retrain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#64748b;strokeWidth=2;dashed=1;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="150" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_drift_retrain" edge="1" parent="1" source="drifted" target="retrain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ef4444;strokeWidth=2;dashed=1;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="270" y="380" />
+              <mxPoint x="270" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edges: Scripts -> Docker -->
+        <mxCell id="e_pipe_mlflow" edge="1" parent="1" source="pipeline" target="mlflow" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3b82f6;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_retrain_mlflow" edge="1" parent="1" source="retrain" target="mlflow" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3b82f6;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="560" />
+              <mxPoint x="600" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_drift_pushgw" edge="1" parent="1" source="drift_detector" target="pushgw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3b82f6;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_retrain_pushgw" edge="1" parent="1" source="retrain" target="pushgw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3b82f6;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="560" />
+              <mxPoint x="630" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edges: Internal Docker -->
+        <mxCell id="e_mlflow_db" edge="1" parent="1" source="mlflow" target="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#a855f7;strokeWidth=2;endArrow=none;endFill=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prom_pushgw" edge="1" parent="1" source="prometheus" target="pushgw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#22c55e;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_graf_prom" edge="1" parent="1" source="grafana" target="prometheus" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#22c55e;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edges: Serve & Users -->
+        <mxCell id="e_serve_mlflow" edge="1" parent="1" source="serve" target="mlflow" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#eab308;strokeWidth=2;dashed=1;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1190" y="130" />
+              <mxPoint x="740" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_prom_serve" edge="1" parent="1" source="prometheus" target="serve" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#22c55e;strokeWidth=2;endArrow=block;endFill=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_retrain_serve" edge="1" parent="1" source="retrain" target="serve" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ef4444;strokeWidth=2;endArrow=block;endFill=1;" value="POST /reload">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1000" y="560" />
+              <mxPoint x="1000" y="410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_users_serve" edge="1" parent="1" source="users" target="serve" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#f97316;strokeWidth=2;startArrow=block;startFill=1;endArrow=block;endFill=1;" value="GET /predict">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        
+        <!-- Label for Drift -> Retrain -->
+        <mxCell id="e_drift_retrain_trigger" edge="1" parent="1" source="drift_detector" target="retrain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#ef4444;strokeWidth=3;endArrow=block;endFill=1;" value="Trigger nếu Drift &gt; 15%">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
