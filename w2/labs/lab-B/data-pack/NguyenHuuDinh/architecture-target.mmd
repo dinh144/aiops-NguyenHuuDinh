@@ -1,0 +1,48 @@
+```mermaid
+flowchart TD
+    subgraph App Layer [Application Layer - EKS]
+        edge(edge-lb)
+        auth(auth-svc)
+        chk(checkout-svc)
+        pay(payment-svc)
+    end
+
+    subgraph Node Layer [Node Level]
+        otel_agent[OTel Collector DaemonSet\nDrop tags, batch]
+    end
+
+    subgraph Gateway Layer [Observability Gateway - EKS]
+        otel_gw[OTel Collector Gateway\nTail-based sampling\nMetric Cardinality Limits]
+    end
+
+    subgraph Backend [Grafana Cloud SaaS]
+        mimir[(Grafana Mimir\nMetrics - Hot/Cold)]
+        loki[(Grafana Loki\nLogs - S3 backed)]
+        tempo[(Grafana Tempo\nTraces - 100% Errors)]
+        alert[Grafana Alerting\nCorrelation/Grouping]
+        oncall[Grafana OnCall\nIncident Routing]
+        ui[Grafana UI\nSingle Pane of Glass]
+    end
+
+    edge --> otel_agent
+    auth --> otel_agent
+    chk --> otel_agent
+    pay --> otel_agent
+
+    otel_agent -- gRPC --> otel_gw
+    otel_gw -- Metrics --> mimir
+    otel_gw -- Logs --> loki
+    otel_gw -- Traces --> tempo
+
+    mimir --> alert
+    loki --> alert
+    tempo --> alert
+
+    alert -- Webhook --> oncall
+    oncall -- Page --> Human((On-Call Engineer))
+
+    ui --> mimir
+    ui --> loki
+    ui --> tempo
+    Human --> ui
+```
