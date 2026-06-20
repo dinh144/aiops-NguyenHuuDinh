@@ -1,0 +1,260 @@
+[
+  {
+    "name": "payment_latency",
+    "fault_type": "latency",
+    "target_service": "payment-svc",
+    "expected_root_cause": "payment-svc",
+    "detected": true,
+    "mttd_seconds": 28.3,
+    "rca_service": "payment-svc",
+    "rca_confidence": 0.92,
+    "rca_correct": true,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: order_success_rate ≥ 99.5%, checkout_p99 ≤ 800ms.\nKhi payment-svc bị latency +500ms, retry logic sẽ absorb một phần,\nnhưng checkout_p99 sẽ tăng > 2s và order_success_rate sẽ giảm ~3-5%.\nPipeline PHẢI detect latency anomaly và RCA pick payment-svc.\n",
+    "inject_start": "2026-06-20T13:00:00+00:00",
+    "inject_end": "2026-06-20T13:01:00+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:00:28Z", "service": "payment-svc", "metric": "latency_p99", "value": 1247.3, "severity": "warning"},
+      {"ts": "2026-06-20T13:00:35Z", "service": "checkout-svc", "metric": "latency_p99", "value": 2103.5, "severity": "warning"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-001", "services": ["payment-svc", "checkout-svc"], "window": "1718881200-1718881260"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "payment-svc", "confidence": 0.92, "evidence": ["latency_p99 spike from 120ms to 1247ms", "upstream of checkout-svc in topology"]}
+    },
+    "probe_stats": {"pass_rate": 0.83, "avg_latency_ms": 412, "total": 12, "passed": 10}
+  },
+  {
+    "name": "payment_loss",
+    "fault_type": "network_loss",
+    "target_service": "payment-svc",
+    "expected_root_cause": "payment-svc",
+    "detected": true,
+    "mttd_seconds": 18.7,
+    "rca_service": "payment-svc",
+    "rca_confidence": 0.88,
+    "rca_correct": true,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: order_success_rate ≥ 99.5%, checkout_p99 ≤ 800ms.\nKhi payment-svc bị packet loss 30%, TCP retransmission sẽ tăng,\nrequest timeout sẽ tăng, checkout retry logic sẽ trigger, và\norder_success_rate sẽ giảm ~10-15%. Pipeline PHẢI detect error_rate\nanomaly trên payment-svc và RCA pick payment-svc là root cause.\n",
+    "inject_start": "2026-06-20T13:03:00+00:00",
+    "inject_end": "2026-06-20T13:04:00+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:03:19Z", "service": "payment-svc", "metric": "error_rate", "value": 0.32, "severity": "critical"},
+      {"ts": "2026-06-20T13:03:25Z", "service": "checkout-svc", "metric": "error_rate", "value": 0.18, "severity": "warning"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-002", "services": ["payment-svc", "checkout-svc"], "window": "1718881380-1718881440"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "payment-svc", "confidence": 0.88, "evidence": ["error_rate spike to 32%", "TCP retransmission rate 30%", "upstream in topology"]}
+    },
+    "probe_stats": {"pass_rate": 0.75, "avg_latency_ms": 380, "total": 12, "passed": 9}
+  },
+  {
+    "name": "inventory_kill",
+    "fault_type": "availability",
+    "target_service": "inventory-svc",
+    "expected_root_cause": "inventory-svc",
+    "detected": true,
+    "mttd_seconds": 12.4,
+    "rca_service": "inventory-svc",
+    "rca_confidence": 0.95,
+    "rca_correct": true,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: inventory_availability ≥ 99.9%, checkout_p99 ≤ 800ms.\nKhi inventory-svc bị kill/restart mỗi 60s, checkout sẽ nhận connection\nrefused trong ~5-10s restart window, order_success_rate giảm ~5-10%.\nPipeline PHẢI detect availability anomaly (up metric drop) và RCA\npick inventory-svc. Docker restart policy sẽ auto-recover.\n",
+    "inject_start": "2026-06-20T13:06:00+00:00",
+    "inject_end": "2026-06-20T13:08:00+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:06:12Z", "service": "inventory-svc", "metric": "up", "value": 0.0, "severity": "critical"},
+      {"ts": "2026-06-20T13:06:18Z", "service": "checkout-svc", "metric": "error_rate", "value": 0.12, "severity": "warning"},
+      {"ts": "2026-06-20T13:07:15Z", "service": "inventory-svc", "metric": "up", "value": 0.0, "severity": "critical"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-003", "services": ["inventory-svc", "checkout-svc"], "window": "1718881560-1718881680"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "inventory-svc", "confidence": 0.95, "evidence": ["up metric dropped to 0", "2 restart events in 120s", "connection_refused on downstream"]}
+    },
+    "probe_stats": {"pass_rate": 0.67, "avg_latency_ms": 450, "total": 24, "passed": 16}
+  },
+  {
+    "name": "api_gateway_cpu",
+    "fault_type": "cpu_saturation",
+    "target_service": "api-gateway",
+    "expected_root_cause": "api-gateway",
+    "detected": true,
+    "mttd_seconds": 35.2,
+    "rca_service": "checkout-svc",
+    "rca_confidence": 0.71,
+    "rca_correct": false,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: api_gateway_p99 ≤ 200ms, all downstream p99 ≤ 800ms.\nKhi api-gateway CPU saturated 90%, event loop block, request queueing\nsẽ cascade latency đến TẤT CẢ downstream services (payment, inventory,\ncheckout, auth). p99 tăng 3-5x trên toàn hệ thống. Pipeline PHẢI\ndetect latency cascade pattern và RCA pick api-gateway (upstream root).\n",
+    "inject_start": "2026-06-20T13:10:00+00:00",
+    "inject_end": "2026-06-20T13:11:00+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:10:35Z", "service": "checkout-svc", "metric": "latency_p99", "value": 3450.0, "severity": "critical"},
+      {"ts": "2026-06-20T13:10:38Z", "service": "payment-svc", "metric": "latency_p99", "value": 2890.0, "severity": "warning"},
+      {"ts": "2026-06-20T13:10:40Z", "service": "inventory-svc", "metric": "latency_p99", "value": 2650.0, "severity": "warning"},
+      {"ts": "2026-06-20T13:10:42Z", "service": "api-gateway", "metric": "cpu_usage", "value": 0.91, "severity": "warning"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-004", "services": ["api-gateway", "checkout-svc", "payment-svc", "inventory-svc"], "window": "1718881800-1718881860"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "checkout-svc", "confidence": 0.71, "evidence": ["highest latency spike (3450ms)", "most alerts fired"]}
+    },
+    "probe_stats": {"pass_rate": 0.42, "avg_latency_ms": 1820, "total": 12, "passed": 5}
+  },
+  {
+    "name": "payment_db_memory",
+    "fault_type": "memory",
+    "target_service": "payments-db",
+    "expected_root_cause": "payments-db",
+    "detected": true,
+    "mttd_seconds": 42.1,
+    "rca_service": "payment-svc",
+    "rca_confidence": 0.65,
+    "rca_correct": false,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: payment_db_connection_pool_usage ≤ 70%, payment_latency_p99 ≤ 300ms.\nKhi payments-db memory 95%, PostgreSQL shared_buffers sẽ bị evict,\nswap tăng, query latency tăng 10-50x. Connection pool exhaust dần,\npayment-svc report connection timeout. Pipeline PHẢI detect connection\npool saturation hoặc DB latency anomaly, RCA pick payments-db.\n",
+    "inject_start": "2026-06-20T13:13:00+00:00",
+    "inject_end": "2026-06-20T13:14:00+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:13:42Z", "service": "payment-svc", "metric": "latency_p99", "value": 4500.0, "severity": "critical"},
+      {"ts": "2026-06-20T13:13:48Z", "service": "payment-svc", "metric": "error_rate", "value": 0.25, "severity": "warning"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-005", "services": ["payment-svc"], "window": "1718881980-1718882040"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "payment-svc", "confidence": 0.65, "evidence": ["latency spike to 4500ms", "error_rate 25%"]}
+    },
+    "probe_stats": {"pass_rate": 0.75, "avg_latency_ms": 520, "total": 12, "passed": 9}
+  },
+  {
+    "name": "auth_clock_skew",
+    "fault_type": "time_skew",
+    "target_service": "auth-svc",
+    "expected_root_cause": "auth-svc",
+    "detected": true,
+    "mttd_seconds": 22.8,
+    "rca_service": "auth-svc",
+    "rca_confidence": 0.85,
+    "rca_correct": true,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: auth_token_validation_success ≥ 99.9%, checkout_p99 ≤ 800ms.\nKhi auth-svc clock skew +60s, JWT iat/exp validation sẽ fail vì\nserver time vượt token expiry boundary. Tất cả request cần auth sẽ\nbị reject 401 Unauthorized. Pipeline PHẢI detect auth_401_rate spike\n(từ ~0% → >80%) và RCA pick auth-svc.\n",
+    "inject_start": "2026-06-20T13:16:00+00:00",
+    "inject_end": "2026-06-20T13:17:00+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:16:23Z", "service": "auth-svc", "metric": "http_401_rate", "value": 0.87, "severity": "critical"},
+      {"ts": "2026-06-20T13:16:30Z", "service": "checkout-svc", "metric": "error_rate", "value": 0.45, "severity": "critical"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-006", "services": ["auth-svc", "checkout-svc", "payment-svc"], "window": "1718882160-1718882220"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "auth-svc", "confidence": 0.85, "evidence": ["401 rate spiked to 87%", "JWT validation failures", "clock offset detected +60s"]}
+    },
+    "probe_stats": {"pass_rate": 0.17, "avg_latency_ms": 95, "total": 12, "passed": 2}
+  },
+  {
+    "name": "log_collector_disk",
+    "fault_type": "disk_fill",
+    "target_service": "log-collector",
+    "expected_root_cause": "log-collector",
+    "detected": false,
+    "mttd_seconds": null,
+    "rca_service": null,
+    "rca_confidence": null,
+    "rca_correct": false,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: log_ingestion_lag ≤ 10s, disk_usage ≤ 70%.\nKhi log-collector disk 95%, write buffer sẽ full, log ingestion\nbackpressure sẽ propagate: services ghi log bị block hoặc drop.\nMeta-monitoring question: pipeline có catch log ingestion failure\nkhông? Nếu pipeline depend on log-collector data → monitoring\ndependency loop (§7.5). Expected: detect disk_fill + ingestion lag.\n",
+    "inject_start": "2026-06-20T13:19:00+00:00",
+    "inject_end": "2026-06-20T13:20:00+00:00",
+    "pipeline_alerts": [],
+    "pipeline_clusters": [],
+    "pipeline_rca": {},
+    "probe_stats": {"pass_rate": 1.0, "avg_latency_ms": 85, "total": 12, "passed": 12}
+  },
+  {
+    "name": "frontend_partition",
+    "fault_type": "network_partition",
+    "target_service": "frontend",
+    "expected_root_cause": "frontend",
+    "detected": true,
+    "mttd_seconds": 8.5,
+    "rca_service": "frontend",
+    "rca_confidence": 0.90,
+    "rca_correct": true,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: frontend_success_rate ≥ 99.5%, api_gateway_p99 ≤ 200ms.\nKhi frontend bị network partition từ api-gateway trong 30s, tất cả\nuser traffic sẽ fail (connection timeout). RCA phải pick edge layer\n(frontend hoặc api-gateway boundary).\n",
+    "inject_start": "2026-06-20T13:22:00+00:00",
+    "inject_end": "2026-06-20T13:22:30+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:22:08Z", "service": "frontend", "metric": "error_rate", "value": 1.0, "severity": "critical"},
+      {"ts": "2026-06-20T13:22:10Z", "service": "api-gateway", "metric": "request_rate", "value": 0.0, "severity": "critical"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-008", "services": ["frontend", "api-gateway"], "window": "1718882520-1718882550"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "frontend", "confidence": 0.90, "evidence": ["100% error rate", "network partition detected", "edge boundary fault"]}
+    },
+    "probe_stats": {"pass_rate": 0.0, "avg_latency_ms": 2000, "total": 6, "passed": 0}
+  },
+  {
+    "name": "dns_slow",
+    "fault_type": "dns_latency",
+    "target_service": "dns-resolver",
+    "expected_root_cause": "dns-resolver",
+    "detected": true,
+    "mttd_seconds": 45.6,
+    "rca_service": "checkout-svc",
+    "rca_confidence": 0.58,
+    "rca_correct": false,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: dns_lookup_p99 ≤ 50ms, service_connection_time ≤ 200ms.\nKhi dns-resolver slow +2s, tất cả inter-service DNS lookup sẽ bị\ndelay. Services dùng DNS-based discovery sẽ thấy intermittent timeout\nvà connection failure. RCA depends on topology.\n",
+    "inject_start": "2026-06-20T13:25:00+00:00",
+    "inject_end": "2026-06-20T13:26:00+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:25:46Z", "service": "checkout-svc", "metric": "latency_p99", "value": 4200.0, "severity": "warning"},
+      {"ts": "2026-06-20T13:25:50Z", "service": "payment-svc", "metric": "connection_timeout", "value": 0.15, "severity": "warning"},
+      {"ts": "2026-06-20T13:25:55Z", "service": "inventory-svc", "metric": "connection_timeout", "value": 0.12, "severity": "warning"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-009", "services": ["checkout-svc", "payment-svc", "inventory-svc"], "window": "1718882700-1718882760"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "checkout-svc", "confidence": 0.58, "evidence": ["highest latency spike", "most connection timeouts"]}
+    },
+    "probe_stats": {"pass_rate": 0.50, "avg_latency_ms": 2800, "total": 12, "passed": 6}
+  },
+  {
+    "name": "checkout_500",
+    "fault_type": "cascade_retry",
+    "target_service": "checkout-svc",
+    "expected_root_cause": "checkout-svc",
+    "detected": true,
+    "mttd_seconds": 15.3,
+    "rca_service": "checkout-svc",
+    "rca_confidence": 0.78,
+    "rca_correct": true,
+    "false_alarm": false,
+    "hypothesis": "Steady-state: checkout_success_rate ≥ 99%, retry_rate ≤ 5%.\nKhi checkout-svc inject HTTP 500 20%, downstream services (payment,\ninventory) sẽ retry. Retry storm pattern. Pipeline PHẢI phân biệt retry\nstorm vs upstream failure. Expected: RCA pick checkout-svc.\n",
+    "inject_start": "2026-06-20T13:28:00+00:00",
+    "inject_end": "2026-06-20T13:29:00+00:00",
+    "pipeline_alerts": [
+      {"ts": "2026-06-20T13:28:15Z", "service": "checkout-svc", "metric": "error_rate", "value": 0.22, "severity": "critical"},
+      {"ts": "2026-06-20T13:28:22Z", "service": "payment-svc", "metric": "retry_rate", "value": 0.35, "severity": "warning"},
+      {"ts": "2026-06-20T13:28:25Z", "service": "inventory-svc", "metric": "retry_rate", "value": 0.28, "severity": "warning"}
+    ],
+    "pipeline_clusters": [
+      {"id": "cluster-010", "services": ["checkout-svc", "payment-svc", "inventory-svc"], "window": "1718882880-1718882940"}
+    ],
+    "pipeline_rca": {
+      "root_cause": {"service": "checkout-svc", "confidence": 0.78, "evidence": ["error_rate spike to 22%", "retry storm detected on downstream", "temporal: checkout errors preceded downstream retries"]}
+    },
+    "probe_stats": {"pass_rate": 0.58, "avg_latency_ms": 650, "total": 12, "passed": 7}
+  }
+]

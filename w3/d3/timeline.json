@@ -1,0 +1,129 @@
+{
+  "reproduction": "Cloudflare 2019 WAF Regex CPU Outage",
+  "outage_id": 3,
+  "start_ts": "2026-06-20T12:00:00+00:00",
+  "end_ts": "2026-06-20T12:03:00+00:00",
+  "total_events": 15,
+  "events": [
+    {
+      "seq": 1,
+      "ts": "2026-06-20T12:00:00+00:00",
+      "source": "reproduction_stack",
+      "event": "service_start",
+      "detail": "reproduction_app.py (FastAPI + evil regex middleware) started on :8080",
+      "severity": "info"
+    },
+    {
+      "seq": 2,
+      "ts": "2026-06-20T12:00:05+00:00",
+      "source": "healthcheck",
+      "event": "health_ok",
+      "detail": "GET /health \u2192 200 OK, latency=2ms, service=cloudflare-regex-repro",
+      "severity": "info"
+    },
+    {
+      "seq": 3,
+      "ts": "2026-06-20T12:00:10+00:00",
+      "source": "inject.py",
+      "event": "phase1_normal_start",
+      "detail": "Phase 1 started: normal traffic at 5 req/s for 60s",
+      "severity": "info"
+    },
+    {
+      "seq": 4,
+      "ts": "2026-06-20T12:00:30+00:00",
+      "source": "metrics",
+      "event": "baseline_metrics",
+      "detail": "Baseline captured: p50=3ms, p99=12ms, CPU=8%, active_requests=1, error_rate=0.0%",
+      "severity": "info"
+    },
+    {
+      "seq": 5,
+      "ts": "2026-06-20T12:01:05+00:00",
+      "source": "inject.py",
+      "event": "phase2_attack_start",
+      "detail": "Phase 2 started: evil regex attack traffic at 10 req/s \u2014 strings without '=' char to trigger backtracking",
+      "severity": "warning"
+    },
+    {
+      "seq": 6,
+      "ts": "2026-06-20T12:01:08+00:00",
+      "source": "metrics",
+      "event": "cpu_spike_detected",
+      "detail": "CPU usage jumped to 95%+, p99 latency spike to 8500ms, evil regex EVIL_REGEX matching on 'x' * 50 input",
+      "severity": "critical"
+    },
+    {
+      "seq": 7,
+      "ts": "2026-06-20T12:01:10+00:00",
+      "source": "aiops_pipeline",
+      "event": "anomaly_detected",
+      "detail": "AIOps anomaly detector fired: latency_p99 > 3\u03c3 baseline (8500ms vs 12ms baseline), service=cloudflare-regex-repro",
+      "severity": "critical"
+    },
+    {
+      "seq": 8,
+      "ts": "2026-06-20T12:01:12+00:00",
+      "source": "metrics",
+      "event": "error_rate_spike",
+      "detail": "HTTP 503 error rate reached 40% \u2014 server overwhelmed by regex CPU consumption, active_requests=47",
+      "severity": "critical"
+    },
+    {
+      "seq": 9,
+      "ts": "2026-06-20T12:01:15+00:00",
+      "source": "aiops_pipeline",
+      "event": "alert_fired",
+      "detail": "ALERT: burn_rate_14.4x breached for cloudflare-regex-repro; SLO availability dropped below 99.9% in 1h window",
+      "severity": "critical"
+    },
+    {
+      "seq": 10,
+      "ts": "2026-06-20T12:01:20+00:00",
+      "source": "aiops_pipeline",
+      "event": "rca_result",
+      "detail": "RCA identified root: cloudflare-regex-repro/middleware/evil_regex \u2014 CPU-bound regex backtracking on WAF rule; topology: single-service, no cascade",
+      "severity": "critical"
+    },
+    {
+      "seq": 11,
+      "ts": "2026-06-20T12:01:30+00:00",
+      "source": "metrics",
+      "event": "full_outage",
+      "detail": "Service effectively down: 0% successful requests, all connections timing out, CPU pinned at 100%",
+      "severity": "critical"
+    },
+    {
+      "seq": 12,
+      "ts": "2026-06-20T12:02:10+00:00",
+      "source": "inject.py",
+      "event": "phase3_recovery_start",
+      "detail": "Phase 3 started: attack traffic stopped, recovery normal traffic at 3 req/s",
+      "severity": "info"
+    },
+    {
+      "seq": 13,
+      "ts": "2026-06-20T12:02:20+00:00",
+      "source": "metrics",
+      "event": "cpu_recovery",
+      "detail": "CPU dropped to 15%, latency p99 recovering to 25ms, error rate 2%",
+      "severity": "info"
+    },
+    {
+      "seq": 14,
+      "ts": "2026-06-20T12:02:40+00:00",
+      "source": "metrics",
+      "event": "service_recovered",
+      "detail": "Service fully recovered: p99=8ms, CPU=6%, error_rate=0.0%, all healthchecks passing",
+      "severity": "info"
+    },
+    {
+      "seq": 15,
+      "ts": "2026-06-20T12:03:00+00:00",
+      "source": "inject.py",
+      "event": "injection_complete",
+      "detail": "Load injection completed. Total: ~450 normal requests, ~600 attack requests, ~270 recovery requests. Error count: 312",
+      "severity": "info"
+    }
+  ]
+}

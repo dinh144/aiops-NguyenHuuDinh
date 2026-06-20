@@ -1,0 +1,46 @@
+[
+  {
+    "alert_id": "ALT-001",
+    "ts": "2026-06-20T12:01:10+00:00",
+    "type": "anomaly",
+    "service": "cloudflare-regex-repro",
+    "metric": "http_request_duration_seconds_p99",
+    "value": 8.5,
+    "threshold": 0.5,
+    "severity": "critical",
+    "description": "P99 latency spike: 8500ms (baseline 12ms, threshold 500ms)"
+  },
+  {
+    "alert_id": "ALT-002",
+    "ts": "2026-06-20T12:01:12+00:00",
+    "type": "anomaly",
+    "service": "cloudflare-regex-repro",
+    "metric": "cpu_usage_percent",
+    "value": 98.5,
+    "threshold": 80.0,
+    "severity": "critical",
+    "description": "CPU usage critical: 98.5% (threshold 80%)"
+  },
+  {
+    "alert_id": "ALT-003",
+    "ts": "2026-06-20T12:01:15+00:00",
+    "type": "burn_rate",
+    "service": "cloudflare-regex-repro",
+    "metric": "slo_availability_error_budget_burn",
+    "value": 14.4,
+    "threshold": 1.0,
+    "severity": "page",
+    "description": "SLO burn rate 14.4x \u2014 budget will exhaust in ~2 hours at current rate"
+  },
+  {
+    "alert_id": "ALT-004",
+    "ts": "2026-06-20T12:01:18+00:00",
+    "type": "anomaly",
+    "service": "cloudflare-regex-repro",
+    "metric": "http_requests_error_rate",
+    "value": 0.4,
+    "threshold": 0.01,
+    "severity": "critical",
+    "description": "Error rate 40% (threshold 1%) \u2014 service degraded"
+  }
+]

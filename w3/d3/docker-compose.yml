@@ -1,0 +1,26 @@
+version: "3.8"
+
+# Cloudflare 2019 Regex CPU Outage — Reproduction Stack
+# Usage:
+#   docker compose up -d
+#   python3 inject.py
+#   python3 capture_timeline.py
+
+services:
+  cloudflare-regex-repro:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M

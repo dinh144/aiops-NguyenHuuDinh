@@ -1,0 +1,280 @@
+# W3-D2 Chaos Engineering — Full Experiment Catalog
+# All 10 experiments per §8.3, each with 5 required fields:
+#   hypothesis, blast_radius, rollback, measurement, ground_truth
+# Entries #1 and #10 are reference; #2-#9 filled per catalog.
+
+experiments:
+  # ============================================================
+  # Experiment 1: Payment service network delay +500ms (REFERENCE)
+  # ============================================================
+  - name: "payment_latency"
+    hypothesis: |
+      Steady-state: order_success_rate ≥ 99.5%, checkout_p99 ≤ 800ms.
+      Khi payment-svc bị latency +500ms, retry logic sẽ absorb một phần,
+      nhưng checkout_p99 sẽ tăng > 2s và order_success_rate sẽ giảm ~3-5%.
+      Pipeline PHẢI detect latency anomaly và RCA pick payment-svc.
+    blast_radius:
+      target: "1 instance of payment-svc"
+      traffic: "100% of payment traffic"
+      duration: "60 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "order_success_rate < 90% OR checkout_p99 > 5s"
+      method: "pumba netem --duration 0 → remove tc rules"
+    measurement:
+      metrics: ["order_success_rate", "checkout_p99", "payment_latency_p99", "error_log_rate"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "latency"
+      target_service: "payment-svc"
+      expected_root_cause: "payment-svc"
+      inject_cmd_template: "pumba netem --duration {{duration}} --tc-image gaiadocker/iproute2 delay --time {{delay_ms}} {{target}}"
+
+  # ============================================================
+  # Experiment 2: Payment service network loss 30%
+  # ============================================================
+  - name: "payment_loss"
+    hypothesis: |
+      Steady-state: order_success_rate ≥ 99.5%, checkout_p99 ≤ 800ms.
+      Khi payment-svc bị packet loss 30%, TCP retransmission sẽ tăng,
+      request timeout sẽ tăng, checkout retry logic sẽ trigger, và
+      order_success_rate sẽ giảm ~10-15%. Pipeline PHẢI detect error_rate
+      anomaly trên payment-svc và RCA pick payment-svc là root cause.
+    blast_radius:
+      target: "1 instance of payment-svc"
+      traffic: "100% of traffic to payment-svc"
+      duration: "60 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "order_success_rate < 85% OR checkout_error_rate > 20%"
+      method: "pumba netem --duration 0 → remove tc rules on payment-svc"
+    measurement:
+      metrics: ["order_success_rate", "checkout_p99", "payment_error_rate", "retry_count", "tcp_retransmit_rate"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "network_loss"
+      target_service: "payment-svc"
+      expected_root_cause: "payment-svc"
+      inject_cmd_template: "pumba netem --duration {{duration}} --tc-image gaiadocker/iproute2 loss --percent {{loss_percent}} {{target}}"
+
+  # ============================================================
+  # Experiment 3: Inventory service pod kill every 60s
+  # ============================================================
+  - name: "inventory_kill"
+    hypothesis: |
+      Steady-state: inventory_availability ≥ 99.9%, checkout_p99 ≤ 800ms.
+      Khi inventory-svc bị kill/restart mỗi 60s, checkout sẽ nhận connection
+      refused trong ~5-10s restart window, order_success_rate giảm ~5-10%.
+      Pipeline PHẢI detect availability anomaly (up metric drop) và RCA
+      pick inventory-svc. Docker restart policy sẽ auto-recover.
+    blast_radius:
+      target: "1 instance of inventory-svc"
+      traffic: "100% of inventory traffic"
+      duration: "120 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "inventory_health_check_fail > 3 OR checkout_error_rate > 15%"
+      method: "stop pumba kill loop; docker restart inventory-svc"
+    measurement:
+      metrics: ["inventory_availability", "checkout_p99", "order_success_rate", "inventory_restart_count", "connection_refused_rate"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "availability"
+      target_service: "inventory-svc"
+      expected_root_cause: "inventory-svc"
+      inject_cmd_template: "pumba kill --signal SIGKILL --interval 60s {{target}}"
+
+  # ============================================================
+  # Experiment 4: API Gateway CPU stress 90%
+  # ============================================================
+  - name: "api_gateway_cpu"
+    hypothesis: |
+      Steady-state: api_gateway_p99 ≤ 200ms, all downstream p99 ≤ 800ms.
+      Khi api-gateway CPU saturated 90%, event loop block, request queueing
+      sẽ cascade latency đến TẤT CẢ downstream services (payment, inventory,
+      checkout, auth). p99 tăng 3-5x trên toàn hệ thống. Pipeline PHẢI
+      detect latency cascade pattern và RCA pick api-gateway (upstream root).
+    blast_radius:
+      target: "1 instance of api-gateway"
+      traffic: "100% of ingress traffic"
+      duration: "60 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "api_gateway_p99 > 3s OR any_downstream_p99 > 5s"
+      method: "kill stress-ng process inside api-gateway container"
+    measurement:
+      metrics: ["api_gateway_p99", "checkout_p99", "payment_p99", "inventory_p99", "cpu_usage_percent", "request_queue_depth"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "cpu_saturation"
+      target_service: "api-gateway"
+      expected_root_cause: "api-gateway"
+      inject_cmd_template: "docker exec {{target}} stress-ng --cpu 4 --cpu-load 90 --timeout {{duration}}s"
+
+  # ============================================================
+  # Experiment 5: Payment DB memory fill 95%
+  # ============================================================
+  - name: "payment_db_memory"
+    hypothesis: |
+      Steady-state: payment_db_connection_pool_usage ≤ 70%, payment_latency_p99 ≤ 300ms.
+      Khi payments-db memory 95%, PostgreSQL shared_buffers sẽ bị evict,
+      swap tăng, query latency tăng 10-50x. Connection pool exhaust dần,
+      payment-svc report connection timeout. Pipeline PHẢI detect connection
+      pool saturation hoặc DB latency anomaly, RCA pick payments-db.
+    blast_radius:
+      target: "1 instance of payments-db"
+      traffic: "100% of payment-related DB queries"
+      duration: "60 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "payment_db_memory_pct > 98% OR payment_error_rate > 20%"
+      method: "kill stress-ng in payments-db container; PostgreSQL auto-recovers buffers"
+    measurement:
+      metrics: ["payment_db_memory_pct", "payment_latency_p99", "payment_error_rate", "db_connection_pool_usage", "db_query_latency_p99"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "memory"
+      target_service: "payments-db"
+      expected_root_cause: "payments-db"
+      inject_cmd_template: "docker exec {{target}} stress-ng --vm 2 --vm-bytes 95% --timeout {{duration}}s"
+
+  # ============================================================
+  # Experiment 6: Auth service clock skew +60s
+  # ============================================================
+  - name: "auth_clock_skew"
+    hypothesis: |
+      Steady-state: auth_token_validation_success ≥ 99.9%, checkout_p99 ≤ 800ms.
+      Khi auth-svc clock skew +60s, JWT iat/exp validation sẽ fail vì
+      server time vượt token expiry boundary. Tất cả request cần auth sẽ
+      bị reject 401 Unauthorized. Pipeline PHẢI detect auth_401_rate spike
+      (từ ~0% → >80%) và RCA pick auth-svc. Đây là state fault — khó
+      detect hơn network/resource fault vì system metrics (CPU, mem) bình thường.
+    blast_radius:
+      target: "1 instance of auth-svc"
+      traffic: "100% of authenticated requests"
+      duration: "60 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "auth_401_rate > 50% OR checkout_success_rate < 50%"
+      method: "reset container clock; docker restart auth-svc"
+    measurement:
+      metrics: ["auth_401_rate", "checkout_success_rate", "jwt_validation_failures", "clock_offset_seconds", "auth_latency_p99"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "time_skew"
+      target_service: "auth-svc"
+      expected_root_cause: "auth-svc"
+      inject_cmd_template: "docker exec {{target}} date -s '+60 seconds'"
+
+  # ============================================================
+  # Experiment 7: Log collector disk fill 95%
+  # ============================================================
+  - name: "log_collector_disk"
+    hypothesis: |
+      Steady-state: log_ingestion_lag ≤ 10s, disk_usage ≤ 70%.
+      Khi log-collector disk 95%, write buffer sẽ full, log ingestion
+      backpressure sẽ propagate: services ghi log bị block hoặc drop.
+      Meta-monitoring question: pipeline có catch log ingestion failure
+      không? Nếu pipeline depend on log-collector data → monitoring
+      dependency loop (§7.5). Expected: detect disk_fill + ingestion lag.
+    blast_radius:
+      target: "1 instance of log-collector"
+      traffic: "100% of log ingestion traffic"
+      duration: "60 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "log_ingestion_lag > 60s OR disk_usage > 98%"
+      method: "rm /tmp/chaos-fill-*; restart log-collector"
+    measurement:
+      metrics: ["log_ingestion_lag", "disk_usage_percent", "log_drop_rate", "service_log_block_time", "log_collector_cpu"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "disk_fill"
+      target_service: "log-collector"
+      expected_root_cause: "log-collector"
+      inject_cmd_template: "docker exec {{target}} dd if=/dev/zero of=/tmp/chaos-fill-data bs=1M count=500"
+
+  # ============================================================
+  # Experiment 8: Frontend ↔ API Gateway full partition 30s
+  # ============================================================
+  - name: "frontend_partition"
+    hypothesis: |
+      Steady-state: frontend_success_rate ≥ 99.5%, api_gateway_p99 ≤ 200ms.
+      Khi frontend bị network partition từ api-gateway trong 30s, tất cả
+      user traffic sẽ fail (connection timeout). RCA phải pick edge layer
+      (frontend hoặc api-gateway boundary). Đây là high-blast-radius test
+      — toàn bộ user-facing functionality mất. Probe pass-rate PHẢI drop
+      xuống ~0% trong window inject.
+    blast_radius:
+      target: "network path frontend ↔ api-gateway"
+      traffic: "100% of user traffic (edge partition)"
+      duration: "30 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "frontend_success_rate < 10% (immediate, expected)"
+      method: "pumba netem --duration 0; iptables -F on frontend container"
+    measurement:
+      metrics: ["frontend_success_rate", "api_gateway_request_rate", "user_visible_error_rate", "probe_pass_rate"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "network_partition"
+      target_service: "frontend"
+      expected_root_cause: "frontend"
+      inject_cmd_template: "pumba netem --duration {{duration}} --tc-image gaiadocker/iproute2 loss --percent 100 {{target}}"
+
+  # ============================================================
+  # Experiment 9: DNS resolver slow lookup +2s
+  # ============================================================
+  - name: "dns_slow"
+    hypothesis: |
+      Steady-state: dns_lookup_p99 ≤ 50ms, service_connection_time ≤ 200ms.
+      Khi dns-resolver slow +2s, tất cả inter-service DNS lookup sẽ bị
+      delay. Services dùng DNS-based discovery sẽ thấy intermittent timeout
+      và connection failure. RCA depends on topology — nếu pipeline có
+      topology graph thì pick dns-resolver, nếu không sẽ pick downstream
+      service ồn nhất (wrong root, §7.3).
+    blast_radius:
+      target: "1 instance of dns-resolver"
+      traffic: "100% of DNS queries"
+      duration: "60 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "dns_lookup_p99 > 5s OR service_connection_failures > 10%"
+      method: "pumba netem --duration 0 → remove tc delay on dns-resolver"
+    measurement:
+      metrics: ["dns_lookup_p99", "service_connection_errors", "intermittent_timeout_rate", "checkout_p99", "api_gateway_p99"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "dns_latency"
+      target_service: "dns-resolver"
+      expected_root_cause: "dns-resolver"
+      inject_cmd_template: "pumba netem --duration {{duration}} --tc-image gaiadocker/iproute2 delay --time 2000 {{target}}"
+
+  # ============================================================
+  # Experiment 10: Checkout service HTTP 500 inject 20% (REFERENCE)
+  # ============================================================
+  - name: "checkout_500"
+    hypothesis: |
+      Steady-state: checkout_success_rate ≥ 99%, retry_rate ≤ 5%.
+      Khi checkout-svc inject HTTP 500 20%, downstream services (payment,
+      inventory) sẽ retry. Retry storm pattern: checkout fail → upstream
+      retry → checkout gets 2-3x load → more 500s → cascade. Naive RCA
+      sẽ pick service ồn nhất (payment-svc vì retry count cao nhất), nhưng
+      root cause là checkout-svc code bug. Pipeline PHẢI phân biệt retry
+      storm vs upstream failure. Expected: RCA pick checkout-svc.
+    blast_radius:
+      target: "1 instance of checkout-svc"
+      traffic: "20% of checkout requests (via toxiproxy)"
+      duration: "60 seconds"
+    rollback:
+      automatic: true
+      trigger_when: "retry_rate > 50% OR checkout_success_rate < 50%"
+      method: "toxiproxy-cli toxic remove -n http500 checkout_proxy"
+    measurement:
+      metrics: ["checkout_success_rate", "retry_rate", "payment_call_count", "inventory_call_count", "error_distribution_by_service"]
+      capture_window: "t-5min to t+10min"
+    ground_truth:
+      fault_type: "cascade_retry"
+      target_service: "checkout-svc"
+      expected_root_cause: "checkout-svc"
+      inject_cmd_template: "toxiproxy-cli toxic add -n http500 -t limit_data -a bytes=0 checkout_proxy"

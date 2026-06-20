@@ -1,0 +1,78 @@
+{
+  "c-000-000": {
+    "graph_only_top1": [
+      "search-svc",
+      0.3067
+    ],
+    "temporal_only_top1": [
+      "payment-svc",
+      1.0
+    ],
+    "keyword_retrieval_top3": [
+      [
+        "INC-2025-11-08",
+        0.2382
+      ],
+      [
+        "INC-2025-09-05",
+        0.1865
+      ],
+      [
+        "INC-2026-03-20",
+        0.1798
+      ]
+    ],
+    "tfidf_retrieval_top3": [
+      [
+        "INC-2026-03-20",
+        0.1338
+      ],
+      [
+        "INC-2025-07-19",
+        0.1048
+      ],
+      [
+        "INC-2025-11-08",
+        0.1005
+      ]
+    ],
+    "decision_tree": {
+      "root_cause_class": "ddos",
+      "confidence": 1.0,
+      "method": "decision_tree"
+    },
+    "dt_vs_knn": {
+      "dt_accuracy": 0.069,
+      "dt_correct": 2,
+      "dt_total": 29,
+      "knn_accuracy": 0.1034,
+      "knn_correct": 3
+    },
+    "graph_metrics": {
+      "betweenness": {
+        "edge-lb": 0.0,
+        "checkout-svc": 0.1,
+        "payment-svc": 0.0,
+        "cart-svc": 0.0,
+        "recommender-svc": 0.0,
+        "notification-svc": 0.0,
+        "search-svc": 0.0
+      },
+      "communities": [
+        [
+          "edge-lb",
+          "search-svc"
+        ],
+        [
+          "cart-svc",
+          "checkout-svc",
+          "notification-svc",
+          "payment-svc"
+        ],
+        [
+          "recommender-svc"
+        ]
+      ]
+    }
+  }
+}

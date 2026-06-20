@@ -1,0 +1,39 @@
+{
+  "rca_id": "RCA-2026-06-20-001",
+  "ts": "2026-06-20T12:01:20+00:00",
+  "window_start": "2026-06-20T12:01:00+00:00",
+  "window_end": "2026-06-20T12:03:00+00:00",
+  "root_cause": {
+    "service": "cloudflare-regex-repro",
+    "component": "evil_regex_middleware",
+    "pattern": "regex_cpu_exhaustion",
+    "confidence": 0.92,
+    "explanation": "Catastrophic backtracking in WAF regex middleware caused exponential CPU consumption. The regex pattern r'.*(?:.*=.*)' applied to inputs without '=' character triggers O(2^n) backtracking. This is the identical failure mode as the Cloudflare 2019-07-02 incident."
+  },
+  "contributing_factors": [
+    "No regex execution timeout configured",
+    "Regex applied globally to all request paths (no bypass for health/metrics)",
+    "No canary/staged rollout \u2014 regex active on 100% traffic immediately",
+    "No CPU circuit breaker to shed load when saturation detected"
+  ],
+  "topology": {
+    "affected_services": [
+      "cloudflare-regex-repro"
+    ],
+    "cascade_detected": false,
+    "cascade_depth": 0
+  },
+  "detection_latency_seconds": 5,
+  "gaps_identified": [
+    {
+      "gap": "No regex complexity analysis pre-deploy",
+      "severity": "high",
+      "description": "Pipeline cannot detect catastrophic backtracking patterns in regex rules before deployment. The ReDoS vulnerability was only caught at runtime."
+    },
+    {
+      "gap": "No CPU-level anomaly correlated with regex middleware",
+      "severity": "medium",
+      "description": "Pipeline detected CPU spike and latency spike as separate anomalies but did not automatically correlate them to the middleware layer. Manual investigation was needed to identify the regex as root cause."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "firecrawl": {"command": "npx", "args": ["-y", "firecrawl-mcp"], "env": {"FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"}},
+    "github": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"], "env": {"GITHUB_PERSONAL_ACCESS_TOKEN": "${GH_TOKEN}"}},
+    "playwright": {"command": "npx", "args": ["-y", "@playwright/mcp"]},
+    "context7": {"command": "npx", "args": ["-y", "@upstash/context7-mcp"]},
+    "sequential-thinking": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]},
+    "filesystem": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]},
+    "sqlite": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-sqlite", "--db-path", ".hermes/sqlite.db"]},
+    "markitdown": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-markitdown"]}
+  }
+}

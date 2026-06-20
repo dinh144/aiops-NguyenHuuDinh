@@ -1,0 +1,188 @@
+{
+  "window": {
+    "start": "2026-06-20T12:55:00+00:00",
+    "end": "2026-06-20T13:00:00+00:00",
+    "duration_sec": 300
+  },
+  "services": {
+    "payment-svc": {
+      "latency": {
+        "p50_ms": 45.2,
+        "p95_ms": 98.7,
+        "p99_ms": 156.3,
+        "mean_ms": 52.8
+      },
+      "error_rate": {
+        "5xx_rate": 0.001,
+        "4xx_rate": 0.005
+      },
+      "throughput": {
+        "rps_mean": 125.4,
+        "rps_p95": 180.2
+      },
+      "availability": {
+        "up": 1.0
+      }
+    },
+    "checkout-svc": {
+      "latency": {
+        "p50_ms": 120.5,
+        "p95_ms": 280.3,
+        "p99_ms": 450.8,
+        "mean_ms": 145.2
+      },
+      "error_rate": {
+        "5xx_rate": 0.002,
+        "4xx_rate": 0.008
+      },
+      "throughput": {
+        "rps_mean": 95.3,
+        "rps_p95": 142.7
+      },
+      "availability": {
+        "up": 1.0
+      }
+    },
+    "inventory-svc": {
+      "latency": {
+        "p50_ms": 35.8,
+        "p95_ms": 72.4,
+        "p99_ms": 112.6,
+        "mean_ms": 42.1
+      },
+      "error_rate": {
+        "5xx_rate": 0.0005,
+        "4xx_rate": 0.003
+      },
+      "throughput": {
+        "rps_mean": 110.8,
+        "rps_p95": 165.4
+      },
+      "availability": {
+        "up": 1.0
+      }
+    },
+    "api-gateway": {
+      "latency": {
+        "p50_ms": 12.3,
+        "p95_ms": 35.6,
+        "p99_ms": 52.1,
+        "mean_ms": 15.8
+      },
+      "error_rate": {
+        "5xx_rate": 0.0001,
+        "4xx_rate": 0.002
+      },
+      "throughput": {
+        "rps_mean": 450.2,
+        "rps_p95": 620.8
+      },
+      "availability": {
+        "up": 1.0
+      },
+      "system": {
+        "cpu_usage_percent": 15.3,
+        "memory_usage_mb": 128.5
+      }
+    },
+    "auth-svc": {
+      "latency": {
+        "p50_ms": 8.5,
+        "p95_ms": 22.1,
+        "p99_ms": 38.4,
+        "mean_ms": 10.2
+      },
+      "error_rate": {
+        "5xx_rate": 0.0002,
+        "4xx_rate": 0.001,
+        "401_rate": 0.001
+      },
+      "throughput": {
+        "rps_mean": 200.5,
+        "rps_p95": 310.2
+      },
+      "availability": {
+        "up": 1.0
+      }
+    },
+    "payments-db": {
+      "latency": {
+        "p50_ms": 2.1,
+        "p95_ms": 8.5,
+        "p99_ms": 15.2,
+        "mean_ms": 3.4
+      },
+      "system": {
+        "cpu_usage_percent": 8.2,
+        "memory_usage_mb": 256.3,
+        "memory_usage_percent": 32.5,
+        "connections_active": 18,
+        "connections_max": 100
+      },
+      "availability": {
+        "up": 1.0
+      }
+    },
+    "log-collector": {
+      "latency": {
+        "p50_ms": 5.2,
+        "p95_ms": 15.8,
+        "p99_ms": 25.3,
+        "mean_ms": 7.1
+      },
+      "system": {
+        "disk_usage_percent": 35.2,
+        "ingestion_lag_seconds": 2.5,
+        "log_drop_rate": 0.0
+      },
+      "availability": {
+        "up": 1.0
+      }
+    },
+    "dns-resolver": {
+      "latency": {
+        "p50_ms": 1.8,
+        "p95_ms": 8.2,
+        "p99_ms": 15.5,
+        "mean_ms": 3.2
+      },
+      "throughput": {
+        "qps_mean": 500.2,
+        "qps_p95": 780.5
+      },
+      "availability": {
+        "up": 1.0
+      }
+    },
+    "notification-svc": {
+      "latency": {
+        "p50_ms": 25.3,
+        "p95_ms": 65.8,
+        "p99_ms": 95.2,
+        "mean_ms": 32.5
+      },
+      "error_rate": {
+        "5xx_rate": 0.001,
+        "4xx_rate": 0.002
+      },
+      "availability": {
+        "up": 1.0
+      }
+    },
+    "cache-svc": {
+      "latency": {
+        "p50_ms": 0.8,
+        "p95_ms": 2.5,
+        "p99_ms": 5.1,
+        "mean_ms": 1.2
+      },
+      "system": {
+        "hit_rate": 0.92,
+        "memory_usage_percent": 45.2
+      },
+      "availability": {
+        "up": 1.0
+      }
+    }
+  }
+}

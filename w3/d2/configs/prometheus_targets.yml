@@ -1,0 +1,89 @@
+# Prometheus scrape targets for W3-D2 Chaos Lab
+# Adapt service names/ports to match your docker-compose stack
+
+scrape_configs:
+  # Infrastructure
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'grafana'
+    static_configs:
+      - targets: ['localhost:3000']
+
+  - job_name: 'alertmanager'
+    static_configs:
+      - targets: ['localhost:9093']
+
+  # AIOps Pipeline
+  - job_name: 'aiops-api'
+    static_configs:
+      - targets: ['localhost:8000']
+
+  # Toxiproxy
+  - job_name: 'toxiproxy'
+    static_configs:
+      - targets: ['localhost:8474']
+
+  # Microservices (10 services + stores)
+  - job_name: 'frontend'
+    static_configs:
+      - targets: ['localhost:8080']
+
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['localhost:8081']
+
+  - job_name: 'auth-svc'
+    static_configs:
+      - targets: ['localhost:8082']
+
+  - job_name: 'checkout-svc'
+    static_configs:
+      - targets: ['localhost:8083']
+
+  - job_name: 'payment-svc'
+    static_configs:
+      - targets: ['localhost:8084']
+
+  - job_name: 'inventory-svc'
+    static_configs:
+      - targets: ['localhost:8085']
+
+  - job_name: 'notification-svc'
+    static_configs:
+      - targets: ['localhost:8086']
+
+  - job_name: 'log-collector'
+    static_configs:
+      - targets: ['localhost:8087']
+
+  - job_name: 'dns-resolver'
+    static_configs:
+      - targets: ['localhost:8088']
+
+  - job_name: 'cache-svc'
+    static_configs:
+      - targets: ['localhost:8089']
+
+  # Backing stores
+  - job_name: 'payments-db'
+    static_configs:
+      - targets: ['localhost:5433']
+
+  - job_name: 'catalog-db'
+    static_configs:
+      - targets: ['localhost:5434']
+
+  - job_name: 'cart-redis'
+    static_configs:
+      - targets: ['localhost:6379']
+
+  - job_name: 'kafka-events'
+    static_configs:
+      - targets: ['localhost:9092']
+
+  # Node exporters for system metrics (optional, deploy separately)
+  # - job_name: 'node-exporter'
+  #   static_configs:
+  #     - targets: ['host.docker.internal:9100']
