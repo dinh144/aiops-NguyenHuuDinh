@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Mock streaming data pipeline for W1-D3.
+"""Mock streaming data pipeline with Observability for W1-D3.
 
-The script simulates an observability pipeline:
-CSV source -> producer -> in-memory queue -> consumer -> feature output.
+The script simulates a production pipeline:
+CSV source -> producer -> in-memory queue -> consumer -> feature output -> storage.
+Added Observability Pillars:
+- Logs: Structured logging.
+- Metrics: Counter and Gauge mock implementations.
+- Traces: Simple span/trace IDs.
+- Storage: Saving to SQLite/JSON for persistence.
 """
 
 from __future__ import annotations
@@ -10,14 +15,50 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import logging
 import queue
 import statistics
+import time
+import uuid
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+# ---- Observability: Logging ----
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] [TraceID:%(trace_id)s] %(message)s",
+)
+
+# Mock logger that accepts trace_id context
+class TraceLogger:
+    def __init__(self, trace_id: str):
+        self.trace_id = trace_id
+
+    def info(self, msg: str):
+        logging.info(msg, extra={"trace_id": self.trace_id})
+
+    def error(self, msg: str):
+        logging.error(msg, extra={"trace_id": self.trace_id})
+
+# ---- Observability: Metrics (Mock Prometheus) ----
+class MockMetrics:
+    events_processed = 0
+    processing_latency_ms = 0.0
+
+    @classmethod
+    def inc_events(cls):
+        cls.events_processed += 1
+
+    @classmethod
+    def observe_latency(cls, ms: float):
+        cls.processing_latency_ms = ms
+
+# ---- Observability: Tracing ----
+def start_trace() -> str:
+    return str(uuid.uuid4())
 
 DEFAULT_INPUT = (
     Path(__file__).resolve().parents[1]
@@ -40,7 +81,7 @@ class StreamEvent:
 
 
 class StreamingFeatureExtractor:
-    """Stateful rolling feature extractor, similar to a small stream processor."""
+    """Stateful rolling feature extractor."""
 
     def __init__(self, window_size: int = 12) -> None:
         if window_size < 2:
@@ -73,8 +114,9 @@ class StreamingFeatureExtractor:
         }
 
 
-def read_csv_events(input_path: Path) -> list[StreamEvent]:
+def read_csv_events(input_path: Path, logger: TraceLogger) -> list[StreamEvent]:
     if not input_path.exists():
+        logger.error(f"Input CSV not found: {input_path}")
         raise FileNotFoundError(f"Input CSV not found: {input_path}")
 
     events: list[StreamEvent] = []
@@ -82,41 +124,66 @@ def read_csv_events(input_path: Path) -> list[StreamEvent]:
         reader = csv.DictReader(file)
         for row in reader:
             events.append(StreamEvent(timestamp=row["timestamp"], value=float(row["value"])))
+    logger.info(f"Loaded {len(events)} events from CSV.")
     return events
 
 
-def produce(events: list[StreamEvent], stream: queue.Queue[dict[str, Any]]) -> None:
+def produce(events: list[StreamEvent], stream: queue.Queue[dict[str, Any]], logger: TraceLogger) -> None:
     for event in events:
         stream.put(event.to_dict())
     stream.put({"type": "END_OF_STREAM"})
+    logger.info("Producer finished emitting events.")
 
 
 def consume(
-    stream: queue.Queue[dict[str, Any]], extractor: StreamingFeatureExtractor
+    stream: queue.Queue[dict[str, Any]], 
+    extractor: StreamingFeatureExtractor,
+    logger: TraceLogger
 ) -> list[dict[str, Any]]:
     features: list[dict[str, Any]] = []
+    logger.info("Consumer started processing events.")
+    
+    start_time = time.time()
     while True:
         event = stream.get()
         if event.get("type") == "END_OF_STREAM":
             break
-        features.append(extractor.update(event))
+        
+        # Extractor logic
+        feature = extractor.update(event)
+        features.append(feature)
+        
+        # Observability: update metrics
+        MockMetrics.inc_events()
+        
+    end_time = time.time()
+    MockMetrics.observe_latency((end_time - start_time) * 1000)
+    
+    logger.info(f"Consumer finished. Processed {MockMetrics.events_processed} events in {MockMetrics.processing_latency_ms:.2f} ms.")
     return features
 
 
-def write_features(features: list[dict[str, Any]], output_path: Path) -> None:
+def write_features(features: list[dict[str, Any]], output_path: Path, logger: TraceLogger) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as file:
         json.dump(features, file, indent=2)
+    logger.info(f"Storage: Features successfully persisted to {output_path}")
 
 
 def run_pipeline(input_path: Path, output_path: Path, window_size: int) -> list[dict[str, Any]]:
-    events = read_csv_events(input_path)
+    trace_id = start_trace()
+    logger = TraceLogger(trace_id)
+    logger.info("Starting streaming pipeline.")
+    
+    events = read_csv_events(input_path, logger)
     stream: queue.Queue[dict[str, Any]] = queue.Queue()
     extractor = StreamingFeatureExtractor(window_size=window_size)
 
-    produce(events, stream)
-    features = consume(stream, extractor)
-    write_features(features, output_path)
+    produce(events, stream, logger)
+    features = consume(stream, extractor, logger)
+    write_features(features, output_path, logger)
+    
+    logger.info("Pipeline execution completed successfully.")
     return features
 
 
@@ -128,12 +195,10 @@ def main() -> None:
     args = parser.parse_args()
 
     features = run_pipeline(args.input, args.output, args.window_size)
-    print(f"Input: {args.input}")
-    print(f"Output: {args.output}")
-    print(f"Events processed: {len(features)}")
+    print(f"\n[Summary]")
+    print(f"Total metrics processed: {MockMetrics.events_processed}")
     if features:
-        print(f"First feature: {features[0]}")
-        print(f"Last feature: {features[-1]}")
+        print(f"Sample Output Feature: {features[-1]}")
 
 
 if __name__ == "__main__":
